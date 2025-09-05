@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% set title = "프로필" %}
+{% block content %}
+<div class="text-center">
+  <div class="display-6 mb-2">프로필</div>
+  <p class="text-muted">프로토타입이므로 간단한 정보만 보여줍니다.</p>
+  <ul class="list-group text-start mx-auto" style="max-width:420px">
+    <li class="list-group-item d-flex justify-content-between"><span>닉네임</span><b>게스트</b></li>
+    <li class="list-group-item d-flex justify-content-between"><span>참여 제안 수</span><b>{{ total_proposals }}</b></li>
+    <li class="list-group-item d-flex justify-content-between"><span>버전</span><b>v0.3-daejeon-filtered</b></li>
+  </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% set title = "제안" %}
+{% block content %}
+<h5 class="fw-bold mb-3">공간 제안</h5>
+<form id="new" class="card shadow-sm mb-4" method="post" action="{{ url_for('submit_proposal') }}">
+  <div class="card-body"><div class="row g-2">
+    <div class="col-12 col-md-4"><label class="form-label small">장소</label>
+      <select name="site_id" class="form-select" required>
+        {% for s in sites %}<option value="{{ s.id }}" {% if request.args.get('site_id', type=int)==s.id %}selected{% endif %}>[{{ s.id }}] {{ s.name }}</option>{% endfor %}
+      </select></div>
+    <div class="col-12 col-md-4"><label class="form-label small">작성자</label><input name="author" class="form-control" placeholder="이름(또는 닉네임)" required></div>
+    <div class="col-12"><label class="form-label small">제목</label><input name="title" class="form-control" placeholder="제안 제목" required></div>
+    <div class="col-12"><label class="form-label small">내용</label><textarea name="content" rows="3" class="form-control" placeholder="아이디어를 적어주세요" required></textarea></div>
+  </div></div>
+  <div class="card-footer text-end"><button class="btn btn-primary">제안 등록</button></div>
+</form>
+<h6 class="fw-bold mb-2">최근 제안</h6>
+{% if all_proposals %}
+<div class="list-group">{% for item in all_proposals %}
+  <a class="list-group-item list-group-item-action" href="{{ url_for('map_page') }}?site_id={{ item.site_id }}">
+    <div class="d-flex w-100 justify-content-between"><h6 class="mb-1">{{ item.title }}</h6><small class="text-muted">{{ item.created_at }}</small></div>
+    <small class="text-muted">[{{ item.site_id }}] {{ item.site_name }} · {{ item.author }}</small>
+    <div class="small mt-1 text-body">{{ item.content }}</div>
+  </a>
+{% endfor %}</div>
+{% else %}<div class="text-muted small">등록된 제안이 없습니다.</div>{% endif %}
+{% endblock %}

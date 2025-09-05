@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% set title = "지도" %}
+{% block head_extra %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /><style>#map{height:72vh;border-radius:16px;}</style>{% endblock %}
+{% block content %}
+<h6 class="fw-bold mb-2">대전 유휴부지 지도</h6><div id="map"></div>
+<div class="modal fade" id="infoModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title" id="modalTitle">장소 정보</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body" id="modalBody">로딩 중...</div>
+  <div class="modal-footer gap-2"><a id="goProposals" href="{{ url_for('proposals_page') }}" class="btn btn-outline-secondary">제안 목록</a>
+  <a id="goProposalsNew" href="{{ url_for('proposals_page') }}" class="btn btn-primary">제안 등록</a></div>
+</div></div></div>
+{% endblock %}
+{% block body_extra %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map', { zoomControl: true }).setView([36.3504,127.3845], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution:'&copy; OpenStreetMap'}).addTo(map);
+let markers = {};
+fetch('/api/sites').then(r=>r.json()).then(sites=>{
+  sites.forEach(s=>{ const m=L.marker([s.lat,s.lng]).addTo(map); markers[s.id]=m; m.on('click',()=>openInfo(s.id)); });
+  const sid=new URLSearchParams(window.location.search).get('site_id');
+  if(sid&&markers[sid]){ map.setView(markers[sid].getLatLng(),15); openInfo(parseInt(sid,10)); }
+});
+function openInfo(id){
+  fetch(`/api/site/${id}`).then(r=>r.json()).then(data=>{
+    document.getElementById('modalTitle').innerText=data.name;
+    let html=`<div class="mb-2"><span class="badge text-bg-secondary">${data.owner}</span></div>
+      <div class="small text-muted mb-2">${data.address}</div>
+      <div class="mb-2">면적: <b>${(data.area_m2||0).toLocaleString()}</b>㎡</div>
+      <p class="mb-2">${data.desc||""}</p><hr><h6 class="fw-bold mb-2">제안 목록 (${data.proposals.length})</h6>`;
+    if(data.proposals.length===0){ html+='<div class="text-muted small">아직 제안이 없습니다. 첫 제안을 남겨보세요.</div>'; }
+    else{ html+='<ul class="list-group">'; data.proposals.forEach(p=>{ html+=`<li class="list-group-item"><div class="fw-bold">${p.title}</div><div class="small text-muted">${p.author} · ${p.created_at}</div><div class="small mt-1">${p.content}</div></li>`; }); html+='</ul>'; }
+    document.getElementById('modalBody').innerHTML=html;
+    document.getElementById('goProposals').href=`/proposals?site_id=${id}`;
+    document.getElementById('goProposalsNew').href=`/proposals?site_id=${id}#new`;
+    new bootstrap.Modal(document.getElementById('infoModal')).show();
+  });
+}
+</script>
+{% endblock %}

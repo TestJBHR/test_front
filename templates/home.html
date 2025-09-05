@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% set title = "유휴부지 제안" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="mb-0 fw-bold">장소 협의 및 계획</h5>
+  <span class="text-muted small">총 제안 <span class="badge text-bg-success">{{ total_proposals }}</span></span>
+</div>
+{% for card in cards %}
+<div class="card shadow-sm mb-3"><div class="row g-0">
+  <div class="col-4"><img src="{{ card.image }}" class="img-fluid rounded-start" alt=""></div>
+  <div class="col-8"><div class="card-body py-2">
+    <div class="d-flex justify-content-between align-items-start">
+      <h6 class="card-title fw-bold mb-1">{{ card.title }}</h6>
+      <span class="badge {% if card.status=='모집중' %}text-bg-success{% elif card.status=='진행중' %}text-bg-primary{% else %}text-bg-warning{% endif %}">{{ card.status }}</span>
+    </div>
+    <p class="card-text small text-muted mb-2">{{ card.desc }}</p>
+    <div class="d-flex justify-content-between align-items-center">
+      <small class="text-muted">{{ card.location }} · {{ card.time_ago }}</small>
+      <a href="{{ url_for('map_page') }}?site_id={{ card.site_id }}" class="btn btn-sm btn-outline-primary">참여하기</a>
+    </div>
+  </div></div>
+</div></div>
+{% endfor %}
+{% endblock %}
