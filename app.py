@@ -2,6 +2,7 @@ from flask import Flask, render_template, jsonify, request, redirect, url_for
 import json, os, datetime
 
 ## 수정사항        
+## 안녕하세요
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 
