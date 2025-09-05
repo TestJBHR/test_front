@@ -4,6 +4,7 @@ import json, os, datetime
 ## 수정사항
 print("테스트사항입니다")        
 
+
 app = Flask(__name__, template_folder="templates", static_folder="static")
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
